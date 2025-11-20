@@ -5,17 +5,19 @@ from typing import Optional
 class UserBase(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     email: str
+    role: Optional[str] = "user" 
+   
 
 class UserCreate(UserBase):
-    password: str = Field(..., min_length=6)
+    hashed_password: str = Field(..., min_length=6)
 
 class UserResponse(UserBase):
     id: int
-    created_at: datetime
+    
     
 class UserLogin(BaseModel):
     email:  EmailStr
-    password: str
+    hashed_password: str
 
 class Token(BaseModel):
     access_token: str
@@ -24,5 +26,12 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     email: Optional[str] = None
     
-    class Config:
-        from_attributes = True
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+     email: EmailStr
+     otp: int
+     new_password: str
+

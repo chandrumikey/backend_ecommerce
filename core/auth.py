@@ -11,13 +11,15 @@ from app.core.database import get_db
 from app.schema import userschema as schemas
 from app.crud import usercrud as crud
 from app.models import usermodel as models
+from app.models.usermodel import User
+
 
 load_dotenv()
-
 SECRET_KEY = os.getenv("SECRET_KEY","supersecretkey123" )
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 
+RESET_TOKEN_EXPIRE_MINUTES = 15
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -62,3 +64,34 @@ async def get_current_active_user(current_user: models.User = Depends(get_curren
     if not current_user:
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
+
+def admin_or_vendor_required(current_user: User = Depends(get_current_user)):
+    if current_user.role not in ["admin", "vendor"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to perform this action."
+        )
+    return current_user
+
+def user_only(current_user: User = Depends(get_current_user)):
+    if current_user.role != "user":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only regular users can perform this action."
+        )
+    return current_user
+
+def create_reset_token(email: str):
+    expire = datetime.utcnow() + timedelta(minutes=RESET_TOKEN_EXPIRE_MINUTES)
+    to_encode = {"sub": email, "exp": expire}
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+def verify_reset_token(token: str):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        email: str = payload.get("sub")
+        if email is None:
+            return None
+        return email
+    except JWTError:
+        return None

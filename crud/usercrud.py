@@ -10,11 +10,12 @@ from app.core.database import get_db
 from app.crud import usercrud as crud
 
 def create_user(db: Session, user: UserCreate):
-    hashed_pw = get_password_hash(user.password)
+    hashed_pw = get_password_hash(user.hashed_password)
     db_user = User(
         name=user.name,
         email=user.email,
-         hashed_password=hashed_pw   # ⛔ storing plain password (for demo)
+         hashed_password=hashed_pw,
+         role=user.role # ⛔ storing plain password (for demo)
     )
     db.add(db_user)
     db.commit()

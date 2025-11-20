@@ -1,0 +1,72 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*.pkl
+*.log
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# Byte-compiled / optimized / DLL files
+*.so
+
+# ---- FastAPI / Uvicorn ----
+# Uvicorn reload artifacts
+*.reload
+
+# ---- IDE / Editor ----
+# VSCode
+.vscode/
+.settings/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# ---- Environment / Config ----
+.env
+.env.*
+*.env
+*.ini
+
+# ---- Dependency / Build ----
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---- Cache ----
+.cache/
+pytest_cache/
+pip-wheel-metadata/
+.mypy_cache/
+.pytest_cache/
+.pyre/
+.dmypy.json
+
+# ---- Logs ----
+logs/
+*.log
+
+# ---- Testing ----
+htmlcov/
+.coverage
+.coverage.*
+.tox/
+
+# ---- Database ----
+*.db
+*.sqlite
+*.sqlite3
+
+# ---- Docker ----
+docker-compose.override.yml
+
+# ---- Misc ----
+.DS_Store
+Thumbs.db
